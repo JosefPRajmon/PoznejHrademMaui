@@ -30,6 +30,9 @@ public partial class EnigmaPage : ContentPage
         ConstructorIdenticfunction();
 
         formColection.ItemsSource = formList;
+                    var url = "https://infocentrum.jh.cz/redakce/json.php?akce=data_to_form";
+
+            Client.BaseAddress = new Uri(url);
     }
 
     private void ConstructorIdenticfunction()
@@ -366,9 +369,6 @@ public partial class EnigmaPage : ContentPage
     {
         try
         {
-            var url = "https://infocentrum.jh.cz/redakce/json.php?akce=data_to_form";
-
-            Client.BaseAddress = new Uri(url);
             MultipartFormDataContent form = new MultipartFormDataContent();
 
             form.Add(new StringContent(NameInput.Text), "name");
@@ -380,7 +380,7 @@ public partial class EnigmaPage : ContentPage
             form.Add(new StringContent(PhoneInput.Text), "phone");
             form.Add(new StringContent(photo), "vstupenka");
             var content = form;
-            HttpResponseMessage response = await Client.PostAsync(url, content);
+            HttpResponseMessage response = await Client.PostAsync( Client.BaseAddress, content);
             var result = await response.Content.ReadAsStringAsync();
             Backdata.TextColor = Colors.Red;
             if (result.Contains("{\"response\":\"1\"}"))
@@ -398,7 +398,7 @@ public partial class EnigmaPage : ContentPage
         }
         catch (Exception ex)
         {
-            DisplayAlertAsync("chyba", "ex.Message", "OK");
+           await DisplayAlertAsync("chyba", ex.Message, "OK");
             return false;
         }
     }

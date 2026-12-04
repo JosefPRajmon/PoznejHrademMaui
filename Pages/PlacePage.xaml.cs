@@ -14,7 +14,6 @@ public class Information : INotifyPropertyChanged
         {
             if (Application.Current.RequestedTheme == AppTheme.Dark)
             {
-                List<string> newIcons = icons;
                 return icons.AsEnumerable().Reverse().ToList();
             }
             return icons;
@@ -119,7 +118,7 @@ public partial class PlacePage : ContentPage, INotifyPropertyChanged
             try
             {
 
-                if (datasouce.Icons[0] =="location_icon.svg")
+                if (datasouce.Icons[0].Contains("location_icon.svg"))
                 {
                     IEnumerable<Location> locations = await Geocoding.Default.GetLocationsAsync(datasouce.Info);
 
