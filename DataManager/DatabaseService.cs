@@ -22,7 +22,7 @@ namespace PoznejHrademMaui.DataManager
                         //List<string> list = new List<string>() { };
                         for (global::System.Int32 i = 1; i < (Int16)Application.Current.Resources["keysCount"]; i++)
                         {
-                            SaveScannedCodeAsync(new ScannedCode()
+                            await SaveScannedCodeAsync(new ScannedCode()
                             {
                                 Id=i,
                                 QRCodeText = (string)Application.Current.Resources[$"key{i}"],
@@ -33,7 +33,7 @@ namespace PoznejHrademMaui.DataManager
                     }
                 });
             }
-            catch (Exception e)
+            catch (Exception )
             {
 
                 throw;

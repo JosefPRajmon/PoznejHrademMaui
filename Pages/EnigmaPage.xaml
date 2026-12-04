@@ -22,7 +22,7 @@
                     <Button Clicked="Button_Clicked" BackgroundColor="LightGrey" Text="{StaticResource btnEnigmaSwitch}" TextTransform="Uppercase"/>
                 </StackLayout>
             </Grid>
-            <StackLayout Padding="10" IsVisible="False">
+            <StackLayout Padding="10" IsVisible="False" x:Name="FormSL">
                 <CollectionView x:Name="formColection">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>

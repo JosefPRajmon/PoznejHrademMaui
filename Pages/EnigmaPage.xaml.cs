@@ -77,16 +77,7 @@ public partial class EnigmaPage : ContentPage
             cameraView.Camera = cameraView.Cameras[0];
             MainThread.BeginInvokeOnMainThread(async () =>
             {
-                /*try
-                {
-                    //await cameraView.StopCameraAsync();
 
-                }
-                catch (Exception)
-                {
-                }
-                //await cameraView.StartCameraAsync();
-                */
                 if (_camera)
                 {
                     SetCameraToQRCode();
@@ -99,7 +90,7 @@ public partial class EnigmaPage : ContentPage
             });
 
         }
-        catch (Exception ex)
+        catch (Exception)
         {
 
         }
@@ -131,7 +122,16 @@ public partial class EnigmaPage : ContentPage
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
-            enigmaProgres.ItemsSource = await _databaseService.GetScannedCodesAsync();
+            List< ScannedCode > enigma = await _databaseService.GetScannedCodesAsync();
+            enigmaProgres.ItemsSource = enigma;
+            int isScaned = 0;
+            foreach (ScannedCode word in enigmaProgres.ItemsSource)
+            {
+                if (word.IsScanned)
+                    isScaned++;
+            }
+            if (isScaned == 8)
+                FormSL.IsVisible = true;
         });
     }
 
@@ -160,7 +160,7 @@ public partial class EnigmaPage : ContentPage
             ScannedCode scannedCode = await _databaseService.GetScannedCodesAsync(args.Result[0].Text);
             if (scannedCode is null)
             {
-                MainThread.BeginInvokeOnMainThread(async () => await DisplayAlert((string)Application.Current.Resources["errorTitle"], (string)Application.Current.Resources["errorMessage"], "OK"));
+                MainThread.BeginInvokeOnMainThread(async () => await DisplayAlertAsync((string)Application.Current.Resources["errorTitle"], (string)Application.Current.Resources["errorMessage"], "OK"));
             }
             else
             {
@@ -200,10 +200,13 @@ public partial class EnigmaPage : ContentPage
 
                     Backdata.Text = ""; //await response.Content.ReadAsStringAsync();
                     Backdata.TextColor = Colors.Black;
-                    var file = await MediaPicker.PickPhotoAsync();
+                    var files = await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions
+                    {
+                        SelectionLimit = 1
+                    });
                     sendNV.IsEnabled = false;
                     sendVV.IsEnabled = false;
-                    using (var fileStream = await file.OpenReadAsync())
+                    using (var fileStream = await files[0].OpenReadAsync())
                     {
                         var originalBitmap = SKBitmap.Decode(fileStream);
 
@@ -224,7 +227,7 @@ public partial class EnigmaPage : ContentPage
                             newHeight = originalHeight;
                         }
 
-                        var resizedBitmap = originalBitmap.Resize(new SKImageInfo(newWidth, newHeight), SKFilterQuality.High);
+                        var resizedBitmap = originalBitmap.Resize(new SKImageInfo(newWidth, newHeight), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
 
                         using (var resizedStream = new MemoryStream())
                         {
@@ -293,7 +296,7 @@ public partial class EnigmaPage : ContentPage
                         newHeight = originalHeight;
                     }
 
-                    var resizedBitmap = originalBitmap.Resize(new SKImageInfo(newWidth, newHeight), SKFilterQuality.High);
+                    var resizedBitmap = originalBitmap.Resize(new SKImageInfo(newWidth, newHeight), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
 
                     using (var resizedStream = new MemoryStream())
                     {
@@ -351,7 +354,6 @@ public partial class EnigmaPage : ContentPage
         form.Add(new StringContent(photo), "vstupenka");
         var content = form;
         HttpResponseMessage response = await client.PostAsync(url, content);
-        // this result string should be something like: "{"token":"rgh2ghgdsfds"}"
         var result = await response.Content.ReadAsStringAsync();
         Backdata.TextColor = Colors.Red;
         if (result.Contains("{\"response\":\"1\"}"))
@@ -362,11 +364,7 @@ public partial class EnigmaPage : ContentPage
         else Backdata.Text = "Omlouváme se. vyskytla se chyba. zkuste to prosím pozdìko.";
 
         Backdata.TextColor = Colors.Black;
-        //}
-        //catch (Exception exep)
-        //{
-        //    Backdata.Text = "error:   " + exep.Message;
-        //}
+
 
         Backdata.TextColor = Colors.Black;
     }

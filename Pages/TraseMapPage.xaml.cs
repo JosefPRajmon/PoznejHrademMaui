@@ -321,7 +321,7 @@ myMap.MapElements.Add(polyline);*/
         {
             myMap.MoveToRegion(MapSpan.FromCenterAndRadius(new Location(49.14351999778172, 15.01047867232925), Distance.FromKilometers(2.3)));
         }
-        catch (Exception e)
+        catch (Exception)
         {
         }
 
