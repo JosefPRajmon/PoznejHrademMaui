@@ -5,6 +5,8 @@ using Android.Content.PM;
 using Android.Graphics.Drawables;
 using Android.OS;
 using PoznejHrademMaui.Platforms.Android;
+using CommunityToolkit.Mvvm.Messaging;
+using PoznejHrademMaui.Services;
 
 namespace PoznejHrademMaui
 {
@@ -24,46 +26,50 @@ namespace PoznejHrademMaui
 
 
     }
-
-    [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density, LaunchMode = LaunchMode.SingleTop)]
+    [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true,
+        ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode
+            | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density,
+        LaunchMode = LaunchMode.SingleTop)]
     public class MainActivity : MauiAppCompatActivity
     {
+        public const string ScanQrAction = "cz.poznejmesto.scanqr";
 
-        protected override void OnCreate(Bundle savedInstanceState)
+        protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            RegisterShortcut();
+            HandleIntent(Intent);
+        }
 
-            // Define the intent for the QR code scan
-            var scanQrCodeIntent = new Intent(this, typeof(MainActivity));
-            scanQrCodeIntent.SetAction("cz.poznejmesto.scanqr");
+        protected override void OnNewIntent(Intent? intent)
+        {
+            base.OnNewIntent(intent);
+            HandleIntent(intent);
+        }
 
-            var scanQrCodeShortcut = new ShortcutInfo.Builder(this, "scan_qr")
+        private void HandleIntent(Intent? intent)
+        {
+            if (intent?.Action != ScanQrAction)
+                return;
+
+            intent.SetAction(null);
+            WeakReferenceMessenger.Default.Send(new ScanQrRequestedMessage());
+        }
+
+        private void RegisterShortcut()
+        {
+            var intent = new Intent(this, typeof(MainActivity));
+            intent.SetAction(ScanQrAction);
+
+            var shortcut = new ShortcutInfo.Builder(this, "scan_qr")
                 .SetShortLabel("Skenuj")
                 .SetLongLabel("Skenuj do tajenky")
                 .SetIcon(Icon.CreateWithResource(this, Resource.Drawable.photo_camera_svgrepo_com))
-                .SetIntent(scanQrCodeIntent)
+                .SetIntent(intent)
                 .Build();
 
-            var shortcutManager = (ShortcutManager)GetSystemService(ShortcutService);
-            shortcutManager.SetDynamicShortcuts(new List<ShortcutInfo> { scanQrCodeShortcut });
-        }
-
-        protected override void OnNewIntent(Intent intent)
-        {
-            base.OnNewIntent(intent);
-
-            if (intent.Action == "cz.poznejmesto.scanqr")
-            {
-                // Handle the QR scan action
-                StartQRScanner();
-            }
-        }
-
-        private void StartQRScanner()
-        {
-            // Your code to start the QR scanner
-            var shell = (AppShell)App.Current.MainPage;
-            shell.GoToAsync($"enigma?camera=true");
+            var manager = (ShortcutManager?)GetSystemService(ShortcutService);
+            manager?.SetDynamicShortcuts(new List<ShortcutInfo> { shortcut });
         }
     }
 }
