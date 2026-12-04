@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:supportsRtl="true">
-		<meta-data android:name="com.google.android.geo.API_KEY" android:value="AIzaSyDrW7atDgV7ng_8Kb8ltsdzfjk0Ek78PDo" />
+		<meta-data android:name="com.google.android.geo.API_KEY" android:value="AIzaSyCXODpbJk3vnb4Ze3wOTPV37OUgizA5UtE" />
 		<receiver android:label="Tajenka" android:name="crc6416709d4c78997efe.MyAppWidgetProvider" android:exported="true">
 			<meta-data android:name="android.appwidget.provider" android:resource="@xml/appwidgetprovider" />
 			<intent-filter>
@@ -18,10 +18,6 @@
 				<action android:name="android.intent.action.DIAL" />
 				<data android:scheme="tel" />
 			</intent>
-		<intent>
-			<data android:scheme="your.app.scheme" />
-			<action android:name="android.intent.action.VIEW" />
-		</intent>
 
 	</queries>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
