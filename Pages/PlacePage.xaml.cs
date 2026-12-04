@@ -14,9 +14,7 @@ public class Information : INotifyPropertyChanged
         {
             if (Application.Current.RequestedTheme == AppTheme.Dark)
             {
-                List<string> newIcons = icons;
-                newIcons.Reverse();
-                return newIcons;
+                return icons.AsEnumerable().Reverse().ToList();
             }
             return icons;
         }
@@ -120,7 +118,7 @@ public partial class PlacePage : ContentPage, INotifyPropertyChanged
             try
             {
 
-                if (datasouce.Icons[0] =="location_icon.svg")
+                if (datasouce.Icons[0].Contains("location_icon.svg"))
                 {
                     IEnumerable<Location> locations = await Geocoding.Default.GetLocationsAsync(datasouce.Info);
 
@@ -131,12 +129,21 @@ public partial class PlacePage : ContentPage, INotifyPropertyChanged
                 else if (datasouce.Icons[0].Contains("phone_icon.svg"))
                     PhoneDialer.Default.Open(datasouce.Info);
                 else if (datasouce.Icons[0].Contains("email_icon.svg"))
-                    await Email.Default.ComposeAsync(new EmailMessage() { Subject = datasouce.Info });
+                    await Email.Default.ComposeAsync(new EmailMessage() { To = new List<string> { datasouce.Info } });
                 else if (datasouce.Icons[0].Contains("web_icon.svg"))
-                    await Browser.Default.OpenAsync(datasouce.Info, BrowserLaunchMode.SystemPreferred);
+                    {
+                    var url = datasouce.Info.Trim();
+                    if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                        !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        url = "https://" + url;
+                    }
+
+                    await Browser.Default.OpenAsync(url, BrowserLaunchMode.SystemPreferred);
+                }
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 bool copy = await DisplayAlert("chyba", "Nìco se nepovedlo, chcete to zkopírovat do schránky?", "ANO", "NE");
                 if (copy)

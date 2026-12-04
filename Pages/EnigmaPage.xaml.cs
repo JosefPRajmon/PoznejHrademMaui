@@ -14,6 +14,7 @@ public partial class EnigmaPage : ContentPage
 
     private bool _camera;
 
+    HttpClient Client { get;  } = new HttpClient();
     public bool Camera
     {
         get => _camera;
@@ -29,6 +30,9 @@ public partial class EnigmaPage : ContentPage
         ConstructorIdenticfunction();
 
         formColection.ItemsSource = formList;
+                    var url = "https://infocentrum.jh.cz/redakce/json.php?akce=data_to_form";
+
+            Client.BaseAddress = new Uri(url);
     }
 
     private void ConstructorIdenticfunction()
@@ -138,7 +142,7 @@ public partial class EnigmaPage : ContentPage
     private void ScrollView_SizeChanged(object sender, EventArgs e)
     {
         cameraView.HeightRequest = (double)((ScrollView)sender).Height;
-        cameraView.WidthRequest = (double)((ScrollView)sender).WidthRequest;
+        cameraView.WidthRequest = (double)((ScrollView)sender).Width;
     }
 
     private async void cameraView_BarcodeDetected(object sender, Camera.MAUI.ZXingHelper.BarcodeEventArgs args)
@@ -185,7 +189,7 @@ public partial class EnigmaPage : ContentPage
     };
     private async void SendForm(object sender, EventArgs e)
     {
-        if (NameInput.Text != null & LastNameInput.Text != null & Streedinput.Text != null & CityInput != null & PScInput.Text != null & EmailInput.Text != null & PhoneInput.Text != null)
+        if (IsFormValid())
         {
             if (!EmailInput.Text.Contains("@"))
             {
@@ -235,7 +239,20 @@ public partial class EnigmaPage : ContentPage
                             var resizedBytes = resizedStream.ToArray();
                             var base64Image = Convert.ToBase64String(resizedBytes);
 
-                            SendData(base64Image);
+
+                            if (await SendData(base64Image))
+                            {
+                                NameInput.Text = "";
+                                LastNameInput.Text = "";
+                                Streedinput.Text = "";
+                                CityInput.Text = "";
+                                PScInput.Text = "";
+                                EmailInput.Text = "";
+                                PhoneInput.Text = "";
+
+                            }
+                            else
+                                throw new Exception("Failed to send data");
                         }
                     }
                 }
@@ -265,7 +282,7 @@ public partial class EnigmaPage : ContentPage
     }
     private async void TakePhotoSendForm(object sender, EventArgs e)
     {
-        if (NameInput.Text != null & LastNameInput.Text != null & Streedinput.Text != null & CityInput != null & PScInput.Text != null & EmailInput.Text != null & EmailInput.Text.Contains("@") & PhoneInput.Text != null)
+        if (IsFormValid())
         {
             try
             {
@@ -304,14 +321,27 @@ public partial class EnigmaPage : ContentPage
                         var resizedBytes = resizedStream.ToArray();
                         var base64Image = Convert.ToBase64String(resizedBytes);
 
-                        SendData(base64Image);
+                        if (await SendData(base64Image))
+                        {
+                            NameInput.Text = "";
+                            LastNameInput.Text = "";
+                            Streedinput.Text = "";
+                            CityInput.Text = "";
+                            PScInput.Text = "";
+                            EmailInput.Text = "";
+                            PhoneInput.Text = "";
+
+                        }
+                        else
+                            throw new Exception("Failed to send data");
                     }
                 }
 
             }
             catch (Exception)
             {
-
+                sendNV.IsEnabled = true;
+                sendVV.IsEnabled = true;
                 Backdata.Text = "Nepovedlo se nahrát Fotografii";
                 Backdata.TextColor = Colors.Red;
             }
@@ -329,44 +359,48 @@ public partial class EnigmaPage : ContentPage
         }
 
     }
-    public async void SendData(string photo)
+
+    private bool IsFormValid()
     {
-        var url = "https://infocentrum.jh.cz/redakce/json.php?akce=data_to_form";
+        return !string.IsNullOrWhiteSpace(NameInput.Text) && !string.IsNullOrWhiteSpace(LastNameInput.Text) && !string.IsNullOrWhiteSpace(Streedinput.Text) && !string.IsNullOrWhiteSpace(CityInput.Text) && !string.IsNullOrWhiteSpace(PScInput.Text) && !string.IsNullOrWhiteSpace(EmailInput.Text) && EmailInput.Text.Contains("@") && !string.IsNullOrWhiteSpace(PhoneInput.Text);
+    }
 
-
-        var client = new HttpClient();
-
-
-        //var content = new StringContent(JsonConvert.SerializeObject(data));
-
-        client.BaseAddress = new Uri(url);
-        //client.DefaultRequestHeaders.Add("contentType", "application/x-www-form-urlencoded");
-        // var content = new StringContent(content1, Encoding.UTF8, "application/json");
-        MultipartFormDataContent form = new MultipartFormDataContent();
-
-        form.Add(new StringContent(NameInput.Text), "name");
-        form.Add(new StringContent(LastNameInput.Text), "surname");
-        form.Add(new StringContent(Streedinput.Text), "street");
-        form.Add(new StringContent(CityInput.Text), "town");
-        form.Add(new StringContent(PScInput.Text), "psc");
-        form.Add(new StringContent(EmailInput.Text), "email");
-        form.Add(new StringContent(PhoneInput.Text), "phone");
-        form.Add(new StringContent(photo), "vstupenka");
-        var content = form;
-        HttpResponseMessage response = await client.PostAsync(url, content);
-        var result = await response.Content.ReadAsStringAsync();
-        Backdata.TextColor = Colors.Red;
-        if (result.Contains("{\"response\":\"1\"}"))
+    public async Task<bool> SendData(string photo)
+    {
+        try
         {
-            Backdata.BackgroundColor = Colors.Green;
-            Backdata.Text = "Vše úspìsnì odeslalo.";
+            MultipartFormDataContent form = new MultipartFormDataContent();
+
+            form.Add(new StringContent(NameInput.Text), "name");
+            form.Add(new StringContent(LastNameInput.Text), "surname");
+            form.Add(new StringContent(Streedinput.Text), "street");
+            form.Add(new StringContent(CityInput.Text), "town");
+            form.Add(new StringContent(PScInput.Text), "psc");
+            form.Add(new StringContent(EmailInput.Text), "email");
+            form.Add(new StringContent(PhoneInput.Text), "phone");
+            form.Add(new StringContent(photo), "vstupenka");
+            var content = form;
+            HttpResponseMessage response = await Client.PostAsync( Client.BaseAddress, content);
+            var result = await response.Content.ReadAsStringAsync();
+            Backdata.TextColor = Colors.Red;
+            if (result.Contains("{\"response\":\"1\"}"))
+            {
+                Backdata.BackgroundColor = Colors.Green;
+                Backdata.Text = "Vše úspìsnì odeslalo.";
+            }
+            else Backdata.Text = "Omlouváme se. vyskytla se chyba. zkuste to prosím pozdìko.";
+
+            Backdata.TextColor = Colors.Black;
+
+
+            Backdata.TextColor = Colors.Black;
+            return true;
         }
-        else Backdata.Text = "Omlouváme se. vyskytla se chyba. zkuste to prosím pozdìko.";
-
-        Backdata.TextColor = Colors.Black;
-
-
-        Backdata.TextColor = Colors.Black;
+        catch (Exception ex)
+        {
+           await DisplayAlertAsync("chyba", ex.Message, "OK");
+            return false;
+        }
     }
 
 
