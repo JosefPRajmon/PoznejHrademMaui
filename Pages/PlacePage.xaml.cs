@@ -131,7 +131,7 @@ public partial class PlacePage : ContentPage, INotifyPropertyChanged
                 else if (datasouce.Icons[0].Contains("phone_icon.svg"))
                     PhoneDialer.Default.Open(datasouce.Info);
                 else if (datasouce.Icons[0].Contains("email_icon.svg"))
-                    await Email.Default.ComposeAsync(new EmailMessage() { Subject = datasouce.Info });
+                    await Email.Default.ComposeAsync(new EmailMessage() { To = new List<string> { datasouce.Info } });
                 else if (datasouce.Icons[0].Contains("web_icon.svg"))
                     await Browser.Default.OpenAsync(datasouce.Info, BrowserLaunchMode.SystemPreferred);
 

@@ -185,7 +185,7 @@ public partial class EnigmaPage : ContentPage
     };
     private async void SendForm(object sender, EventArgs e)
     {
-        if (NameInput.Text != null & LastNameInput.Text != null & Streedinput.Text != null & CityInput != null & PScInput.Text != null & EmailInput.Text != null & PhoneInput.Text != null)
+        if (!string.IsNullOrWhiteSpace(NameInput.Text) && !string.IsNullOrWhiteSpace(LastNameInput.Text) && !string.IsNullOrWhiteSpace(Streedinput.Text) && !string.IsNullOrWhiteSpace(CityInput.Text) && !string.IsNullOrWhiteSpace(PScInput.Text) && !string.IsNullOrWhiteSpace(EmailInput.Text) && !string.IsNullOrWhiteSpace(PhoneInput.Text))
         {
             if (!EmailInput.Text.Contains("@"))
             {
@@ -265,10 +265,10 @@ public partial class EnigmaPage : ContentPage
     }
     private async void TakePhotoSendForm(object sender, EventArgs e)
     {
-        if (NameInput.Text != null & LastNameInput.Text != null & Streedinput.Text != null & CityInput != null & PScInput.Text != null & EmailInput.Text != null & EmailInput.Text.Contains("@") & PhoneInput.Text != null)
+        if (string.IsNullOrWhiteSpace(NameInput.Text )&& !string.IsNullOrWhiteSpace(LastNameInput.Text) && !string.IsNullOrWhiteSpace(Streedinput.Text) && !string.IsNullOrWhiteSpace(CityInput.Text) && !string.IsNullOrWhiteSpace(PScInput.Text) && !string.IsNullOrWhiteSpace(EmailInput.Text) && EmailInput.Text.Contains("@") && !string.IsNullOrWhiteSpace(PhoneInput.Text))
         {
             try
-            {
+            {       
 
                 Backdata.Text = ""; //await response.Content.ReadAsStringAsync();
                 Backdata.TextColor = Colors.Black;
