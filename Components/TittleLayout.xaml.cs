@@ -31,7 +31,7 @@ public partial class TittleLayout : ContentView
     {
         frameLay.Padding =new Thickness(10, 10, ((Image)sender).Width, 10);
 
-        var size = textLabel.Measure(frameLay.Width, double.PositiveInfinity).Request;
+        var size = textLabel.Measure(frameLay.Width, double.PositiveInfinity);
         // Set the minimum height for the frame based on the measured height
         frameLay.HeightRequest = size.Height*2.3;
         this.MinimumHeightRequest = (size.Height*2.3)*2;
